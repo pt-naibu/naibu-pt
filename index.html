@@ -211,7 +211,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="topbar">
     <div class="brand">
       <h1>内部障害理学療法</h1>
-      <small id="brand-sub">循環・呼吸・腎臓｜○×200問・練習問題100問<button class="ver" id="btn-ver" title="このアプリの版">v2.1</button></small>
+      <small id="brand-sub">循環・呼吸・腎臓｜○×200問・練習問題100問<button class="ver" id="btn-ver" title="このアプリの版">v2.2</button></small>
     </div>
     <button class="ghost" id="btn-home" hidden>ホーム</button>
   </div>
@@ -219,15 +219,13 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <!-- HOME -->
   <section id="home" class="stack">
     <div class="card stack notice" id="notice" hidden>
-      <h2><span class="vtag">v2.1</span>学びやすくなりました</h2>
+      <h2><span class="vtag">v2.2</span>問題と解説を見直しました</h2>
       <ul>
-        <li><b>苦手は2回続けて正解するまで残ります。</b>間違えた問題は「苦手」に入り、翌日にもう一度出ます。2回続けて正解すると卒業です（これまでに1回だけ正解した問題も、もう1回出ます）。</li>
-        <li><b>苦手なところ</b>：解いた記録から、正答率の低いトピックを順に表示。ボタン1つでそのトピックだけを練習できます。</li>
-        <li><b>★印</b>：解いている途中で「★あとで見直す」を押すと、「★印」の出し方でまとめて解けます。</li>
-        <li><b>解説を読む・調べる</b>：解かずに問題と解説を一覧で読めます。「Borg」「SpO2」などの言葉で検索もできます。</li>
-        <li><b>学習の記録</b>：この7日間に解いた日と、連続で学習した日数を表示します。</li>
+        <li><b>練習問題 問21</b>：選択肢2と4、解説を最新のガイドライン（JCS2021）の基準に合わせて書き直しました。正答の番号（2・4）は変わりません。</li>
+        <li><b>○× C14・C97</b>：「運動中の収縮期血圧の低下」の解説を、虚血の所見の有無で絶対的・相対的中止基準を分ける形に直しました。○×は変わりません。</li>
+        <li><b>練習問題 問15・問9・問100・問20</b>：高血圧（JSH2025）、蘇生（JRC2025）など、最新の年版に合わせて出典と表現を更新しました。正答は変わりません。</li>
       </ul>
-      <p class="sel-count">これまでの記録はそのまま使えます。更新日 2026-11-14。通信がある場所で開くと自動で最新版になります。</p>
+      <p class="sel-count">これまでの記録はそのまま使えます。苦手・★印・解説の検索などの機能も今までどおりです。更新日 2026-12-17。通信がある場所で開くと自動で最新版になります。</p>
       <div class="actions"><button class="primary" id="btn-notice-ok">閉じる</button></div>
     </div>
     <div class="card stack">
@@ -356,7 +354,7 @@ const COURSES={
   mc:{key:"naibu-q100-v1",file:"./q100.json",name:"練習問題100問",sub:"5肢択一・択二。配付資料と同じ番号",n:[5,10,20,"all"],
       modes:["random","case","wrong","new","star","order"],modeName:{random:"ランダム",case:"症例だけ",wrong:"苦手",new:"未出題",star:"★印",order:"番号順"}}
 };
-const APP_VERSION="2.1";
+const APP_VERSION="2.2";
 const ICONS={blue:"青",green:"緑",orange:"オレンジ",purple:"紫"};
 const UIKEY="naibu-ui-v1";
 let ui={course:"ox",seenVer:"",opened:{},icon:"",days:{}};
@@ -509,7 +507,7 @@ function renderHome(){
     ?"記録はこの端末のブラウザにだけ保存されます。選択肢の番号は配付資料と同じです。間違えた問題は「苦手」に入り、2回続けて正解するまで残ります。"
     :"記録はこの端末のブラウザにだけ保存されます。○と×は、1セットの中で同じ数になるように出ます。間違えた問題は「苦手」に入り、2回続けて正解するまで残ります。";
   const nc=d.items.filter(q=>q.case).length;
-  $("#foot").textContent=`アプリ v${APP_VERSION}（2026-11-14）｜${c.name}：問題データ ${d.meta.version} 版・${d.items.length}問（症例問題${nc}問）`;
+  $("#foot").textContent=`アプリ v${APP_VERSION}（2026-12-17）｜${c.name}：問題データ ${d.meta.version} 版・${d.items.length}問（症例問題${nc}問）`;
 }
 
 // ---- play (shared) ----
