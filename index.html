@@ -133,6 +133,7 @@ button.ghost{background:transparent;white-space:nowrap}
 .qcard{cursor:default}
 .qcard.answered{cursor:pointer}
 .case{background:var(--case);border-left:4px solid var(--case-line);border-radius:10px;padding:10px 14px;font-size:.98rem;line-height:1.75}
+.labq{display:inline-block;margin-top:6px;font-size:.95rem;color:var(--muted)}
 .case b{font-family:var(--display);display:block;font-size:.8rem;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
 .stmt{font-family:var(--display);font-size:1.3rem;font-weight:700;line-height:1.65;padding-block:6px}
 .stmt .q{color:var(--accent);margin-right:.2em}
@@ -211,7 +212,7 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <div class="topbar">
     <div class="brand">
       <h1>内部障害理学療法</h1>
-      <small id="brand-sub">循環・呼吸・腎臓｜○×200問・練習問題100問<button class="ver" id="btn-ver" title="このアプリの版">v2.2</button></small>
+      <small id="brand-sub">循環・呼吸・腎臓｜○×200問・練習問題100問・検査値○×<button class="ver" id="btn-ver" title="このアプリの版">v3.0</button></small>
     </div>
     <button class="ghost" id="btn-home" hidden>ホーム</button>
   </div>
@@ -219,13 +220,13 @@ mark{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
   <!-- HOME -->
   <section id="home" class="stack">
     <div class="card stack notice" id="notice" hidden>
-      <h2><span class="vtag">v2.2</span>問題と解説を見直しました</h2>
+      <h2><span class="vtag">v3.0</span>新コース「検査値○×」</h2>
       <ul>
-        <li><b>練習問題 問21</b>：選択肢2と4、解説を最新のガイドライン（JCS2021）の基準に合わせて書き直しました。正答の番号（2・4）は変わりません。</li>
-        <li><b>○× C14・C97</b>：「運動中の収縮期血圧の低下」の解説を、虚血の所見の有無で絶対的・相対的中止基準を分ける形に直しました。○×は変わりません。</li>
-        <li><b>練習問題 問15・問9・問100・問20</b>：高血圧（JSH2025）、蘇生（JRC2025）など、最新の年版に合わせて出典と表現を更新しました。正答は変わりません。</li>
+        <li><b>検査値○×</b>：患者の条件（年齢・性別・安静か、空腹時か など）と検査の結果を見て、<b>正常範囲か</b>を○×で答えるコースです。数値は出題のたびに変わります。</li>
+        <li>答えのあとに、<b>正常範囲・解説・出典</b>が出ます。「問題と解説の一覧」では、全項目の正常範囲と解説を読めます（検索もできます）。</li>
+        <li>バイタル、血液ガス、呼吸機能、血液検査、腎機能・電解質、糖・脂質、心不全の指標、心電図、ABI、体格などをまとめて練習できます。</li>
       </ul>
-      <p class="sel-count">これまでの記録はそのまま使えます。苦手・★印・解説の検索などの機能も今までどおりです。更新日 2026-12-17。通信がある場所で開くと自動で最新版になります。</p>
+      <p class="sel-count">○×200問・練習問題100問の記録はそのまま使えます。通信がある場所で開くと自動で最新版になります。</p>
       <div class="actions"><button class="primary" id="btn-notice-ok">閉じる</button></div>
     </div>
     <div class="card stack">
@@ -352,9 +353,12 @@ const COURSES={
   ox:{key:"naibu-ox200-v1",file:"./data.json",name:"○×200問",sub:"1問1答。○か×をタップ",n:[10,20,50,"all"],
       modes:["random","case","wrong","new","star"],modeName:{random:"ランダム",case:"症例だけ",wrong:"苦手",new:"未出題",star:"★印"}},
   mc:{key:"naibu-q100-v1",file:"./q100.json",name:"練習問題100問",sub:"5肢択一・択二。配付資料と同じ番号",n:[5,10,20,"all"],
-      modes:["random","case","wrong","new","star","order"],modeName:{random:"ランダム",case:"症例だけ",wrong:"苦手",new:"未出題",star:"★印",order:"番号順"}}
+      modes:["random","case","wrong","new","star","order"],modeName:{random:"ランダム",case:"症例だけ",wrong:"苦手",new:"未出題",star:"★印",order:"番号順"}},
+  lab:{key:"naibu-lab-v1",file:"./lab.json",name:"検査値○×",sub:"条件と数値を見て、正常範囲か○×。数値は毎回変わる",n:[10,20,50,"all"],
+      modes:["random","wrong","new","star"],modeName:{random:"ランダム",wrong:"苦手",new:"未出題",star:"★印"}}
 };
-const APP_VERSION="2.2";
+const APP_VERSION="3.0";
+const APP_DATE="2027-01";
 const ICONS={blue:"青",green:"緑",orange:"オレンジ",purple:"紫"};
 const UIKEY="naibu-ui-v1";
 let ui={course:"ox",seenVer:"",opened:{},icon:"",days:{}};
@@ -389,6 +393,80 @@ function saveUI(){ui.course=course;try{localStorage.setItem(UIKEY,JSON.stringify
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const isMC=()=>course==="mc";
+const isLab=()=>course==="lab";
+
+// ---- v3.0: 検査値○×（lab.json は正常範囲のデータベース。出題のたびに数値を作る） ----
+/* 項目ごとに kind がある。range：lo〜hi（片側だけのこともある。両端を含む。小数桁 dp で丸めた値で判定）
+   bp：収縮期 sysHi 未満かつ拡張期 diaHi 未満で○。pao2age：年齢予測値（100−0.3×年齢）−5 以上で○、60以下は×。
+   境界ちょうどの値と、gray（基準によって答えが割れる帯）は出さない。記録は項目の id ごと。 */
+function rnd(a,b){return a+Math.random()*(b-a)}
+function rint(a,b){return Math.floor(rnd(a,b+1))}
+function rd(v,dp){const f=Math.pow(10,dp);return Math.round(v*f)/f}
+function fv(v,dp){return dp>0?v.toFixed(dp):String(Math.round(v))}
+function pao2Lo(age){return Math.round(100-0.3*age)-5}
+function labOk(it,v,age){
+  if(it.kind==="pao2age")return v>=pao2Lo(age);
+  return (it.lo==null||v>=it.lo)&&(it.hi==null||v<=it.hi);
+}
+function labSkip(it,v,age){
+  if(it.kind==="pao2age"){const lo=pao2Lo(age);return v===lo||(v>60&&v<lo)}
+  if(v===it.lo||v===it.hi)return true;
+  return !!(it.gray&&v>=it.gray[0]&&v<=it.gray[1]);
+}
+function labValue(it,want,age){
+  const [g0,g1]=it.gen,step=Math.pow(10,-it.dp);
+  const lo=it.kind==="pao2age"?pao2Lo(age):it.lo,hi=it.kind==="pao2age"?100:it.hi;
+  for(let t=0;t<800;t++){
+    let v;
+    if(want){v=rnd(Math.max(lo==null?g0:lo,g0),Math.min(hi==null?g1:hi,g1))}
+    else{
+      const sides=[];if(lo!=null&&g0<lo)sides.push("lo");if(hi!=null&&g1>hi)sides.push("hi");
+      const side=sides[rint(0,sides.length-1)];
+      const span=lo!=null&&hi!=null?hi-lo:Math.abs(side==="lo"?lo:hi);
+      const w=Math.max(span*(lo!=null&&hi!=null?0.3:0.15),step*3);
+      if(Math.random()<0.5)v=side==="lo"?rnd(Math.max(g0,lo-w),lo):rnd(hi,Math.min(g1,hi+w));
+      else v=side==="lo"?rnd(g0,lo):rnd(hi,g1);
+    }
+    v=rd(v,it.dp);
+    if(v<g0||v>g1||labSkip(it,v,age))continue;
+    if(labOk(it,v,age)===want)return v;
+  }
+  return null;
+}
+function bpValue(it,want){
+  const [s0,s1,d0,d1]=it.gen,S=it.sysHi,Dh=it.diaHi;
+  for(let t=0;t<400;t++){
+    let s,d;
+    if(want){s=rint(Math.max(s0,98),S-1);d=rint(Math.max(d0,58),Dh-1)}
+    else{
+      const m=rint(0,2),near=Math.random()<0.5;
+      const hs=()=>near?rint(S+1,S+15):rint(S+1,s1),hd=()=>near?rint(Dh+1,Dh+10):rint(Dh+1,d1);
+      s=m===1?rint(Math.max(s0,98),S-1):hs();d=m===0?rint(Math.max(d0,58),Dh-1):hd();
+    }
+    if(s-d<20)continue;
+    if((s<S&&d<Dh)===want)return [s,d];
+  }
+  return null;
+}
+function labQ(it,want){
+  const age=rint(it.ages[0],it.ages[1]),sex=it.sex||(Math.random()<0.5?"男":"女");
+  let val,ans=want;
+  if(it.kind==="bp"){const v=bpValue(it,want)||bpValue(it,!want);ans=v[0]<it.sysHi&&v[1]<it.diaHi;val=`${v[0]}/${v[1]}`}
+  else{let v=labValue(it,want,age);if(v==null){v=labValue(it,!want,age);ans=!want}else ans=want;val=fv(v,it.dp)}
+  const extra=it.kind==="pao2age"?`この患者（${age}歳）の予測値は約${Math.round(100-0.3*age)}Torr、○の下限は${pao2Lo(age)}Torr。`:"";
+  return {id:it.id,domain:it.domain,topic:it.topic,item:it,
+    case:`${age}歳、${sex}性。${it.cond?it.cond+"。":""}`,
+    text:`${it.topic}：${val}${it.unit?" "+it.unit:""}`,
+    answer:ans,normal:it.normal,
+    reason:`正常範囲：${it.normal}。${extra}${it.reason}`,src:it.src};
+}
+/* 項目（まだ数値のないもの）を問題にする。○と×がほぼ同じ数になるように */
+function labInst(list){
+  if(!isLab())return list;
+  const raw=list.filter(q=>!q.item);if(!raw.length)return list;
+  const wants=shuffle(raw.map((_,i)=>i%2===0));let k=0;
+  return list.map(q=>q.item?q:labQ(q,wants[k++]));
+}
 const D=()=>DATA[course];
 
 // ---- v2.1: learning helpers ----
@@ -438,8 +516,8 @@ function courseTiles(){
   const el=$("#pick-course");el.innerHTML="";
   Object.keys(COURSES).forEach(k=>{
     const c=COURSES[k],b=document.createElement("button");b.className="course";b.setAttribute("aria-pressed",String(course===k));
-    const cnt=DATA[k]?`${DATA[k].items.length}問`:"読み込み中";
-    const isNew=k==="mc"&&!(ui.opened&&ui.opened.mc);
+    const cnt=DATA[k]?`${DATA[k].items.length}${k==="lab"?"項目":"問"}`:"読み込み中";
+    const isNew=k==="lab"&&!(ui.opened&&ui.opened.lab);
     b.innerHTML=`${isNew?`<span class="new">NEW</span>`:""}<b>${esc(c.name)}</b><span>${esc(c.sub)}・${cnt}</span>`;
     b.onclick=()=>{if(course===k)return;course=k;ui.opened=ui.opened||{};ui.opened[k]=1;saveUI();prog=loadProg(c.key);sel.domain="すべて";sel.n=c.n[1];sel.mode="random";renderHome()};
     el.appendChild(b);
@@ -457,6 +535,7 @@ function buildPool(){
     const due=shuffle(qs.filter(q=>isDue(H[q.id]))),later=shuffle(qs.filter(q=>!isDue(H[q.id])));
     return due.concat(later).slice(0,n);
   }
+  if(isLab())return labInst(shuffle(qs).slice(0,n));
   if(isMC()){
     if(sel.mode==="order"){ // 番号順: continue from the first question not yet answered correctly this round
       const start=qs.findIndex(q=>!H[q.id]);const s=start<0?0:start;
@@ -474,7 +553,7 @@ function buildPool(){
 function updatePool(){
   pool=buildPool();
   const base=filtered();
-  let t=`対象 ${base.length}問`;
+  let t=`対象 ${base.length}${isLab()?"項目":"問"}`;
   if(sel.mode==="case")t=`症例問題 ${base.filter(q=>q.case).length}問`;
   if(sel.mode==="wrong"){const w=base.filter(q=>isWeak(prog.hist[q.id]));t=`苦手 ${w.length}問（今日の復習 ${w.filter(q=>isDue(prog.hist[q.id])).length}問）・2回続けて正解で卒業`}
   if(sel.mode==="star")t=`★印の問題 ${base.filter(starred).length}問`;
@@ -503,16 +582,18 @@ function renderHome(){
     const pct=r+w?Math.round(r/(r+w)*100):0;
     bars.insertAdjacentHTML("beforeend",`<div class="bar"><span style="text-align:left;color:var(--fg)">${dm}</span><i><b style="width:${pct}%"></b></i><span>${r+w?pct+"%":"未着手"}</span></div>`);
   });
-  $("#rec-note").textContent=isMC()
+  $("#rec-note").textContent=isLab()
+    ?"記録はこの端末のブラウザにだけ保存されます。記録は検査項目ごとに残ります（数値は毎回変わります）。間違えた項目は「苦手」に入り、2回続けて正解するまで残ります。"
+    :isMC()
     ?"記録はこの端末のブラウザにだけ保存されます。選択肢の番号は配付資料と同じです。間違えた問題は「苦手」に入り、2回続けて正解するまで残ります。"
     :"記録はこの端末のブラウザにだけ保存されます。○と×は、1セットの中で同じ数になるように出ます。間違えた問題は「苦手」に入り、2回続けて正解するまで残ります。";
   const nc=d.items.filter(q=>q.case).length;
-  $("#foot").textContent=`アプリ v${APP_VERSION}（2026-12-17）｜${c.name}：問題データ ${d.meta.version} 版・${d.items.length}問（症例問題${nc}問）`;
+  $("#foot").textContent=`アプリ v${APP_VERSION}（${APP_DATE}）｜${c.name}：問題データ ${d.meta.version} 版・`+(isLab()?`${d.items.length}項目（数値は出題のたびに変わる）`:`${d.items.length}問（症例問題${nc}問）`);
 }
 
 // ---- play (shared) ----
 function show(id){["home","play","result","browse"].forEach(s=>$("#"+s).hidden=s!==id);$("#btn-home").hidden=id==="home";$("#bar").hidden=id!=="play";document.body.classList.toggle("playing",id==="play");window.scrollTo({top:0})}
-function start(list){clearTimeout(timer);session={list,results:[],streak:0};idx=0;show("play");renderQ()}
+function start(list){list=labInst(list);clearTimeout(timer);session={list,results:[],streak:0};idx=0;show("play");renderQ()}
 function renderQ(){
   const q=session.list[idx];answered=false;picked=[];
   $("#q-pos").textContent=`${idx+1} / ${session.list.length}`;
@@ -547,10 +628,12 @@ function armNext(){
 function renderOX(q){
   const card=$("#q-card");
   card.innerHTML=`<div class="meta"><span class="tag">${esc(q.domain)}</span><span>${esc(q.topic)}</span>${starBtn(q)}</div>`
-    +(q.case?`<div class="case"><b>症例</b>${esc(q.case)}</div>`:"")
-    +`<p class="stmt"><span class="q">Q.</span>${esc(q.text)}</p><div id="feedback"></div>`;
+    +(q.case?`<div class="case"><b>${isLab()?"条件":"症例"}</b>${esc(q.case)}</div>`:"")
+    +(isLab()?`<p class="stmt"><span class="q">結果</span>${esc(q.text)}<br><span class="labq">この値は正常範囲か？</span></p>`:`<p class="stmt"><span class="q">Q.</span>${esc(q.text)}</p>`)+`<div id="feedback"></div>`;
   wireStar(q);
-  $("#bar-inner").innerHTML=`<button class="ox-btn o" data-a="1">○<small>正しい</small></button><button class="ox-btn x" data-a="0">×<small>誤り</small></button>`;
+  $("#bar-inner").innerHTML=isLab()
+    ?`<button class="ox-btn o" data-a="1">○<small>正常範囲</small></button><button class="ox-btn x" data-a="0">×<small>範囲外</small></button>`
+    :`<button class="ox-btn o" data-a="1">○<small>正しい</small></button><button class="ox-btn x" data-a="0">×<small>誤り</small></button>`;
   document.querySelectorAll(".ox-btn").forEach(b=>b.onclick=()=>answerOX(q,b.dataset.a==="1"));
 }
 function answerOX(q,mine){
@@ -558,7 +641,7 @@ function answerOX(q,mine){
   const ok=mine===q.answer;record(q,ok);session.results.push({q,ok,mine});
   document.querySelectorAll(".ox-btn").forEach(b=>{b.setAttribute("disabled","");const v=b.dataset.a==="1";if(v===q.answer)b.classList.add("hit");else if(v===mine)b.classList.add("miss")});
   const last=idx===session.list.length-1;
-  $("#feedback").innerHTML=`<div class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}<small>答え：${q.answer?"○":"×"}　${praiseText(ok)}${graduateText(q)}</small></div><p class="reason">${esc(q.reason)}</p><p class="nexthint">画面のどこかをタップして${last?"結果へ":"次へ"}</p>`;
+  $("#feedback").innerHTML=`<div class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}<small>答え：${q.answer?"○":"×"}　${praiseText(ok)}${graduateText(q)}</small></div><p class="reason">${esc(q.reason)}</p>${q.src?`<p class="src">出典：${esc(q.src)}</p>`:""}<p class="nexthint">画面のどこかをタップして${last?"結果へ":"次へ"}</p>`;
   armNext();
   if(ok&&prog.auto){timer=setTimeout(next,1500)}
 }
@@ -620,7 +703,7 @@ function finish(){
   const wrong=R.filter(r=>!r.ok);
   $("#r-wrong").innerHTML=wrong.length?`<h3>間違えた問題</h3><ol class="wronglist">${wrong.map(r=>isMC()
       ?`<li>問${r.q.n}　${esc(r.q.stem)}<br><span>正答 ${r.q.answers.join("・")}　${esc(r.q.point)}</span></li>`
-      :`<li>${esc(r.q.text)}<br><span>答え ${r.q.answer?"○":"×"}　${esc(r.q.reason)}</span></li>`).join("")}</ol>`:`<p>間違えた問題はありません。</p>`;
+      :`<li>${isLab()?esc(r.q.case)+" ":""}${esc(r.q.text)}<br><span>答え ${r.q.answer?"○":"×"}　${esc(r.q.reason)}</span></li>`).join("")}</ol>`:`<p>間違えた問題はありません。</p>`;
   $("#btn-retry-wrong").hidden=!wrong.length;
   $("#btn-retry-wrong").onclick=()=>start(shuffle(wrong.map(r=>r.q)));
   $("#btn-again").onclick=()=>{updatePool();start(pool)};
@@ -630,20 +713,25 @@ function finish(){
 // ---- browse (解説を読む・調べる) ----
 const B={q:"",domain:"すべて",star:false,limit:30};
 function norm(t){return String(t).normalize("NFKC").toLowerCase()}
-function hay(q){return norm(isMC()?[q.stem,...q.options,q.point,...q.notes,q.src,q.domain,q.level].join(" "):[q.case||"",q.text,q.reason,q.topic,q.domain].join(" "))}
+function hay(q){if(isLab())return norm([q.topic,q.sex,q.cond,q.normal,q.reason,q.src,q.domain].join(" "));return norm(isMC()?[q.stem,...q.options,q.point,...q.notes,q.src,q.domain,q.level].join(" "):[q.case||"",q.text,q.reason,q.topic,q.domain].join(" "))}
 function hl(t){const s=esc(t),k=esc(B.q.trim());if(!k)return s;
   const re=new RegExp(k.split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"gi");return s.replace(re,m=>`<mark>${m}</mark>`)}
-function openBrowse(){B.limit=30;$("#b-title").textContent=`問題と解説の一覧（${COURSES[course].name}）`;$("#b-q").value=B.q;$("#b-star").checked=B.star;
+function openBrowse(){B.limit=30;$("#b-title").textContent=isLab()?"正常範囲の一覧（検査値○×）":`問題と解説の一覧（${COURSES[course].name}）`;$("#b-q").value=B.q;$("#b-star").checked=B.star;
   chipsB();renderBrowse();show("browse")}
 function chipsB(){const el=$("#b-domain");el.innerHTML="";["すべて",...D().meta.domains].forEach(v=>{const b=document.createElement("button");b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",String(B.domain===v));b.onclick=()=>{B.domain=v;B.limit=30;chipsB();renderBrowse()};el.appendChild(b)})}
 function renderBrowse(){
   const words=norm(B.q).split(/\s+/).filter(Boolean);
   const qs=D().items.filter(q=>(B.domain==="すべて"||q.domain===B.domain)&&(!B.star||starred(q))&&words.every(w=>hay(q).includes(w)));
-  $("#b-info").textContent=`${qs.length}問${qs.length>B.limit?`（${B.limit}問まで表示）`:""}。問題をタップすると答えと解説が開きます。`;
+  $("#b-info").textContent=isLab()?`${qs.length}項目${qs.length>B.limit?`（${B.limit}項目まで表示）`:""}。項目をタップすると正常範囲と解説が開きます。`:`${qs.length}問${qs.length>B.limit?`（${B.limit}問まで表示）`:""}。問題をタップすると答えと解説が開きます。`;
   const el=$("#b-list");el.innerHTML="";
   qs.slice(0,B.limit).forEach(q=>{
     const h=prog.hist[q.id],tag=h?(isWeak(h)?"苦手":"解いた"):"未出題";
     const d=document.createElement("details");d.className="bitem";if(words.length&&qs.length<=5)d.open=true;
+    if(isLab()){
+      d.innerHTML=`<summary><div class="meta"><span class="tag">${esc(q.domain)}</span><span>${tag}</span></div><p>${hl(q.topic)}${q.sex?`（${q.sex}性）`:""}<br><span class="sel-count">条件：${q.ages[0]}〜${q.ages[1]}歳${q.cond?"・"+hl(q.cond):""}</span></p></summary><div class="bans"><p class="ansline t">正常範囲：${hl(q.normal)}</p><p class="reason">${hl(q.reason)}</p><p class="src">出典：${esc(q.src)}</p><div class="actions"><button class="starbtn" aria-pressed="${starred(q)}">${starred(q)?"★ 見直す":"☆ あとで見直す"}</button></div></div>`;
+      const sb=d.querySelector(".starbtn");sb.onclick=()=>{toggleStar(q);sb.setAttribute("aria-pressed",String(starred(q)));sb.textContent=starred(q)?"★ 見直す":"☆ あとで見直す"};
+      el.appendChild(d);return;
+    }
     const head=isMC()?`<span class="tag">問${q.n}</span><span class="tag">${esc(q.domain)}</span><span>${esc(q.level)}・${tag}</span>`:`<span class="tag">${esc(q.domain)}</span><span>${esc(q.topic)}・${tag}</span>`;
     const body=isMC()
       ?`<p>${q.case?"【症例】":""}${hl(q.stem)}</p>`
@@ -679,8 +767,9 @@ document.addEventListener("keydown",e=>{ // tablets with a keyboard: o / x / 1-5
 
 loadUI();
 function fetchJSON(f){return fetch(f).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
-Promise.all([fetchJSON(COURSES.ox.file),fetchJSON(COURSES.mc.file).catch(()=>null)]).then(([ox,mc])=>{
+Promise.all([fetchJSON(COURSES.ox.file),fetchJSON(COURSES.mc.file).catch(()=>null),fetchJSON(COURSES.lab.file).catch(()=>null)]).then(([ox,mc,lab])=>{
   DATA.ox=ox;if(mc)DATA.mc=mc;else{delete COURSES.mc;if(course==="mc")course="ox"}
+  if(lab)DATA.lab=lab;else{delete COURSES.lab;if(course==="lab")course="ox"}
   prog=loadProg(COURSES[course].key);sel.n=COURSES[course].n[1];renderHome();
 }).catch(()=>{
   $("#home").innerHTML=`<div class="card"><h2>問題データを読み込めませんでした</h2><p>ページを開き直しても直らないときは、先生に連絡してください。</p></div>`;

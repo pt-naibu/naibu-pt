@@ -3,9 +3,9 @@
    通信があるときは常に最新を取りに行き（失敗したら保存済みを使う）、
    通信がないときは保存済みの本体と問題データで動く。
    問題データ（data.json・q100.json）や本体を更新しても、このファイルを変える必要はない。 */
-const VERSION = "naibu-pt-v2";
+const VERSION = "naibu-pt-v3";
 const COLORS = ["blue", "green", "orange", "purple"];
-const SHELL = ["./", "./index.html", "./data.json", "./q100.json", "./manifest.webmanifest",
+const SHELL = ["./", "./index.html", "./data.json", "./q100.json", "./lab.json", "./manifest.webmanifest",
                "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"]
   .concat(COLORS.flatMap((c) => ["./manifest-" + c + ".webmanifest", "./icons/icon-" + c + "-192.png",
                                  "./icons/icon-" + c + "-512.png", "./icons/apple-touch-icon-" + c + ".png"]));
